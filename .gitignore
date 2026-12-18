@@ -1,5 +1,6 @@
-config.js
-!config.example.js
+/construction-map/
+/waste-collection-map/
+/mapbox-learning/
 *.bak
 .DS_Store
 Thumbs.db

@@ -18,13 +18,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Write Mapbox config
-        env:
-          MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
-        run: |
-          for d in construction-map waste-collection-map; do
-            echo "const CONFIG = { token: '${MAPBOX_TOKEN}' };" > "$d/config.js"
-          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
