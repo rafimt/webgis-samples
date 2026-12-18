@@ -1,0 +1,5 @@
+config.js
+!config.example.js
+*.bak
+.DS_Store
+Thumbs.db

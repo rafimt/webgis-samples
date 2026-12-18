@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Waste Collection Map</title>
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button class="icon-btn" id="btnDock" aria-label="Toggle panel" title="Toggle panel">☰</button>
+    <h1>Waste<span>Collection</span></h1>
+    <div class="search">
+      <input id="q" type="search" placeholder="Search address or route…" autocomplete="off" aria-label="Search">
+      <div id="sres" hidden></div>
+    </div>
+    <div class="seg" id="days"></div>
+    <div class="spacer"></div>
+    <button class="chipbtn" id="btnReport" title="Click the map to report a problem">＋ Report</button>
+    <button class="icon-btn" id="btnHome" aria-label="Home extent" title="Zoom to data">⌂</button>
+  </header>
+
+  <main id="mapwrap">
+    <div id="map"></div>
+
+    <aside id="dock">
+      <nav id="tabs">
+        <button data-t="layers" class="active">Layers</button><button data-t="insights">Insights</button><button data-t="planner">Planner</button><button data-t="issues">Issues</button>
+      </nav>
+      <div class="tabbody">
+        <div class="tab" id="t-layers">
+          <h2>Layers</h2><div id="layerList"></div>
+          <h2>Colour points by</h2>
+          <div class="seg" id="colorBy"><button data-c="day" class="active">Pickup day</button><button data-c="type">Alley / curb</button></div>
+          <div id="ptLegend" class="lgrow"></div>
+          <h2>Basemap</h2>
+          <div class="seg" id="basemaps">
+            <button data-bm="streets" class="active">Streets</button><button data-bm="satellite">Satellite</button><button data-bm="light">Light</button><button data-bm="dark">Dark</button>
+          </div>
+          <div class="row"><label class="chk"><input type="checkbox" id="tilt"> 3D view</label></div>
+          <p class="hint">Data: DC Department of Public Works via DC GIS open data.</p>
+        </div>
+
+        <div class="tab" id="t-insights" hidden>
+          <h2>Summary <small id="dayLbl"></small></h2><div id="kpis"></div>
+          <h2>Customers by pickup day</h2><div id="dayChart"></div>
+          <h2>Crews and loads <small>(before → after)</small></h2><div id="crewBox"></div>
+          <h2>Collection points by ward</h2><div id="wardChart"></div>
+          <h2>Routes <small id="routeCount"></small></h2><div id="routeList"></div>
+          <h2>Export</h2>
+          <div class="row wrap"><button class="btn small ghost" data-x="routes">Routes CSV</button><button class="btn small ghost" data-x="points">Points CSV</button><button class="btn small ghost" data-x="geo">Routes GeoJSON</button></div>
+        </div>
+
+        <div class="tab" id="t-planner" hidden>
+          <h2>Stop planner</h2>
+          <p class="hint">Select any point on the map and press <b>Add to stops</b>, or auto-fill the nearest points to the map centre. Up to 12 stops.</p>
+          <div class="row wrap"><button class="btn small" id="stopsOpt">Optimise route</button><button class="btn small ghost" id="stopsFill">Auto-fill nearest 10</button><button class="btn small ghost" id="stopsClr">Clear</button></div>
+          <div id="tripInfo" class="trip"></div>
+          <div id="stopList"></div>
+        </div>
+
+        <div class="tab" id="t-issues" hidden>
+          <h2>Reported issues <small id="issCount"></small></h2>
+          <p class="hint">Press <b>＋ Report</b> in the top bar, then click the map. Saved in this browser.</p>
+          <div id="issList"></div>
+          <div class="row wrap"><button class="btn small ghost" data-x="issues">Issues CSV</button></div>
+        </div>
+      </div>
+    </aside>
+
+    <div id="kstrip"></div>
+    <section id="card" hidden></section>
+    <div id="toast" class="toast" hidden></div>
+  </main>
+</div>
+
+<div id="formWrap" hidden>
+  <form id="issueForm">
+    <h3>Report a problem</h3>
+    <label>Type<select id="fType"><option>Missed pickup</option><option>Overflowing bin</option><option>Illegal dumping</option><option>Blocked access</option><option>Damaged container</option></select></label>
+    <label>Notes<textarea id="fNote" rows="3" placeholder="What happened?"></textarea></label>
+    <div class="row"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" id="fCancel">Cancel</button></div>
+  </form>
+</div>
+
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js"></script>
+<script src="config.js"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>

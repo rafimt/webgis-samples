@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapbox Lesson 1 – Riverfront parcels</title>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js"></script>
+<style>
+  html, body, #map { margin: 0; height: 100%; }   /* the map div MUST have a height */
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+/* LESSON 1 — the four ideas behind every Mapbox GL map
+   1. Map      : a canvas + a STYLE (basemap) + a camera (center, zoom, pitch, bearing)
+   2. Source   : where data comes from (GeoJSON, vector tiles, raster…)
+   3. Layer    : how a source is drawn (fill, line, circle, symbol…) — many layers can share one source
+   4. Expression: ['match', ['get','field'], …] — data-driven styling evaluated on the GPU
+
+   SETUP: free account at mapbox.com -> Tokens -> copy your "default public token" (starts with pk.)
+   Paste it below. Public tokens are meant for browsers; restrict them to your URL later. */
+mapboxgl.accessToken = 'PASTE_YOUR_pk_TOKEN_HERE';
+
+// 1) MAP  — [lng, lat] order, like GeoJSON (Leaflet used [lat, lng]!)
+const map = new mapboxgl.Map({
+  container: 'map',
+  style: 'mapbox://styles/mapbox/light-v11',   // try: dark-v11, satellite-streets-v12, outdoors-v12
+  center: [-150.8, 60.5],                      // Kenai Peninsula
+  zoom: 9
+});
+map.addControl(new mapboxgl.NavigationControl());     // zoom + compass
+map.addControl(new mapboxgl.ScaleControl());
+
+map.on('load', async () => {                          // layers can only be added after the style loads
+  // 2) SOURCE — same GeoJSON file the Leaflet app uses
+  map.addSource('parcels', {
+    type: 'geojson',
+    data: '../parcel/riverfront_parcels.geojson',
+    promoteId: 'PARCEL_ID'                            // makes PARCEL_ID the feature id (needed for hover state)
+  });
+
+  // 3) LAYERS — one source, two layers: fill + outline
+  map.addLayer({
+    id: 'parcels-fill', type: 'fill', source: 'parcels',
+    paint: {
+      // 4) EXPRESSION — color by USE_TYPE_1
+      'fill-color': ['match', ['get', 'USE_TYPE_1'],
+        'Residential', '#4c9be8', 'Commercial', '#e8554c', 'Industrial', '#8d6bd1',
+        'Institutional', '#f0a030', 'Vacant', '#5fb35f', '#9aa3b2'],            // last value = fallback
+      // hover highlight via feature-state
+      'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.9, 0.55]
+    }
+  });
+  map.addLayer({
+    id: 'parcels-line', type: 'line', source: 'parcels',
+    paint: { 'line-color': '#1b2a41', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.2, 16, 1.5] }
+  });
+
+  // Fit the camera to the data
+  const b = new mapboxgl.LngLatBounds();
+  (await (await fetch('../parcel/riverfront_parcels.geojson')).json()).features.forEach(f =>
+    (function walk(c) { typeof c[0] === 'number' ? b.extend(c) : c.forEach(walk); })(f.geometry.coordinates));
+  map.fitBounds(b, { padding: 40 });
+
+  // INTERACTION — hover
+  let hoverId = null;
+  map.on('mousemove', 'parcels-fill', e => {
+    map.getCanvas().style.cursor = 'pointer';
+    if (hoverId !== null) map.setFeatureState({ source: 'parcels', id: hoverId }, { hover: false });
+    hoverId = e.features[0].id;
+    map.setFeatureState({ source: 'parcels', id: hoverId }, { hover: true });
+  });
+  map.on('mouseleave', 'parcels-fill', () => {
+    map.getCanvas().style.cursor = '';
+    if (hoverId !== null) map.setFeatureState({ source: 'parcels', id: hoverId }, { hover: false });
+    hoverId = null;
+  });
+
+  // INTERACTION — click popup
+  map.on('click', 'parcels-fill', e => {
+    const p = e.features[0].properties;
+    new mapboxgl.Popup().setLngLat(e.lngLat)
+      .setHTML(`<b>${p.PARCEL_ID}</b><br>${p.OWNER}<br>${p.USE_TYPE_1} · ${p.ACREAGE} ac`)   // escape real user data in production!
+      .addTo(map);
+  });
+});
+
+/* EXERCISES
+   A. Change the style to 'satellite-streets-v12'. What happens to readability of the fill?
+   B. Color by OWN_TYPE_1 instead. Then by a numeric field using ['interpolate',['linear'],['get','ASSESSED_VALUE'], 0,'#fff', 500000,'#08306b'].
+   C. Add ['==', ['get','RIVER'], 'KASILOF RIVER'] as a layer `filter` so only one river shows.
+   D. Set pitch: 55 and add a 'fill-extrusion' layer with height from ['get','ASSESSED_VALUE'] / 2000.
+*/
+</script>
+</body>
+</html>

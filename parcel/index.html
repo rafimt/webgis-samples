@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadastral WebGIS</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="left-open right-open table-open">
+  <header id="topbar">
+    <button class="icon-btn" id="btnLeft" aria-label="Toggle layers panel" title="Search & layers">☰</button>
+    <h1>Cadastral<span>GIS</span></h1>
+    <div class="spacer"></div>
+    <span class="chip" id="sampleTag" title="Synthetic demo parcels">Sample data</span>
+    <span id="statusCount" class="chip"></span>
+    <button class="icon-btn" id="btnTable" aria-label="Toggle attribute table" title="Attribute table">▤</button>
+    <button class="icon-btn" id="btnRight" aria-label="Toggle details panel" title="Details & legend">ⓘ</button>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>Parcel search</h2>
+      <input id="search" type="search" placeholder="Parcel ID, owner, address…" autocomplete="off">
+      <div id="suggest" class="suggest" hidden></div>
+      <div class="row">
+        <label><span id="lblUse">Land use</span>
+          <select id="fUse"><option value="">All</option></select>
+        </label>
+        <label><span id="lblStatus">Status</span>
+          <select id="fStatus"><option value="">All</option></select>
+        </label>
+      </div>
+      <label>Min. area: <b id="areaVal">0</b> <span id="areaUnit">m²</span>
+        <input id="fArea" type="range" min="0" max="2000" step="50" value="0">
+      </label>
+      <button class="btn" id="btnClear">Clear filters &amp; selection</button>
+    </section>
+
+    <section>
+      <h2>Layers <small>drag or use ▲▼ to reorder</small></h2>
+      <ul id="layerList"></ul>
+    </section>
+
+    <section>
+      <h2>Data sources</h2>
+      <p class="hint">Load real data into the parcel layer: GeoJSON, zipped Shapefile, or an OGC API / WFS / PostGIS REST endpoint (pg_featureserv, GeoServer, Supabase…).</p>
+      <input id="file" type="file" accept=".geojson,.json,.zip" hidden>
+      <button class="btn" id="btnFile">Open file (.geojson / .zip shapefile)</button>
+      <div class="row">
+        <input id="urlIn" type="url" placeholder="https://…/items.json or WFS GetFeature URL">
+        <button class="btn" id="btnUrl">Load</button>
+      </div>
+      <button class="btn ghost" id="btnRiver">Load Kenai-Kasilof riverfront</button>
+      <button class="btn ghost" id="btnDemo">Load real demo (Waukesha Co., WI)</button>
+      <button class="btn ghost" id="btnSample">Reset to sample data</button>
+    </section>
+  </aside>
+
+  <main id="mapwrap">
+    <div id="map"></div>
+    <div class="fab-col" id="mapControls">
+      <button class="fab" id="zIn" title="Zoom in">+</button>
+      <button class="fab" id="zOut" title="Zoom out">−</button>
+      <button class="fab" id="home" title="Home extent">⌂</button>
+      <button class="fab" id="locate" title="My location">◎</button>
+      <button class="fab" id="zSel" title="Zoom to selection">⛶</button>
+    </div>
+    <div class="basemaps" id="basemaps">
+      <button data-bm="light" class="active"><i style="background:#e8eaed"></i>Light</button>
+      <button data-bm="dark"><i style="background:#2b2f36"></i>Dark</button>
+      <button data-bm="satellite"><i style="background:#3d5a3a"></i>Satellite</button>
+      <button data-bm="terrain"><i style="background:#c9d7b0"></i>Terrain</button>
+    </div>
+    <div id="coords" class="coords"></div>
+    <div id="toast" class="toast" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <section>
+      <h2>Parcel details</h2>
+      <div id="details"><p class="hint">Click a parcel on the map or a row in the table. Ctrl/Shift-click for multi-select.</p></div>
+    </section>
+    <section>
+      <h2>Legend <small>click to filter</small></h2>
+      <div id="legend"></div>
+    </section>
+  </aside>
+
+  <section id="bottom" class="panel">
+    <div class="tbar">
+      <h2>Attribute table</h2>
+      <label class="inline"><input type="checkbox" id="inView"> Only in map view</label>
+      <label class="inline"><input type="checkbox" id="onlySel"> Only selected</label>
+      <span class="spacer"></span>
+      <span id="tblCount" class="hint"></span>
+      <button class="btn small ghost" id="btnCols">Columns ▾</button> <button class="btn small" id="btnCsv">Export CSV</button>
+    </div>
+    <div id="colPick" hidden>
+      <input id="colQ" type="search" placeholder="Find field…">
+      <div id="colList"></div>
+      <div class="row"><button class="btn small" id="colAll">All</button><button class="btn small ghost" id="colReset">Default</button><button class="btn small ghost" id="colClose">Close</button></div>
+    </div>
+    <div class="twrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+  </section>
+  <div id="scrim"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://unpkg.com/shpjs@4.0.4/dist/shp.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
